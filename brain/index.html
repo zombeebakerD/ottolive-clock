@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brain">
+<meta name="theme-color" content="#d97757">
+<title>Ottolive Brain</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<style>
+html,body{margin:0;height:100%;background:#d97757;color:#faf9f5;font:600 15px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{height:100%;display:grid;place-items:center;text-align:center}
+img{width:96px;height:96px;border-radius:22px;animation:f .6s ease both}
+@keyframes f{from{opacity:0;transform:scale(.94)}}
+a{display:inline-block;margin-top:18px;color:#d97757;background:#faf9f5;border-radius:999px;padding:10px 18px;text-decoration:none}
+</style>
+</head>
+<body>
+<!-- Home-screen app for the Ottolive Brain: gives it our own icon, then opens the Brain page in Claude. -->
+<main><div><img src="icon-192.png" alt="Ottolive"><br><a id="go" href="https://claude.ai/artifact/1w6KLMEfFt1zX1k2AWx7eA">Open the Brain</a></div></main>
+<script>setTimeout(function(){location.replace(document.getElementById("go").href)},400)</script>
+</body>
+</html>

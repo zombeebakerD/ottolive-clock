@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Opening in Claude</title>
+<style>
+:root{--paper:#f7f3ee;--card:#fff;--ink:#383b33;--soft:#7a7268;--line:rgb(56 59 51/.16)}
+@media (prefers-color-scheme:dark){:root{--paper:#1d1c19;--card:#27261f;--ink:#ece6dc;--soft:#aaa196;--line:rgb(255 255 255/.13)}}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{min-height:100%;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px;max-width:380px;text-align:center}
+h1{font:normal 24px Georgia,"Times New Roman",serif;margin:0 0 8px}
+p{color:var(--soft);margin:0 0 16px}
+a.b{display:block;border-radius:999px;padding:10px 16px;margin:8px 0;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--ink)}
+a.b.main{background:var(--ink);color:var(--paper);border-color:transparent}
+</style>
+</head>
+<body>
+<main><div class="c">
+<h1 id="h">Opening in the Claude app…</h1>
+<p id="p">You can close this tab once Claude has opened.</p>
+<a class="b main" id="app" href="#">Open in the Claude app</a>
+<a class="b" id="web" href="#">Open in the browser instead</a>
+</div></main>
+<script>
+// Hop page: pages inside Claude can only open web links, so they link here and this page hands the thread to the Claude desktop app.
+(function(){
+  var q=new URLSearchParams(location.search),s=q.get("s")||"",t=q.get("t")||"";
+  var ok=/^(cse|session)_[A-Za-z0-9_-]{8,80}$/.test(s),okT=/^cmsg_[A-Za-z0-9]{8,80}$/.test(t);
+  var app=document.getElementById("app"),web=document.getElementById("web");
+  if(okT)web.href="https://claude.ai/code/project/chan_01KGhSzWKQsCkJqpZWUK4qdj#"+t;else web.style.display="none";
+  if(!ok){document.getElementById("h").textContent="This link is missing its thread";document.getElementById("p").textContent="Go back and press Open the thread again.";app.style.display="none";return}
+  app.href="claude://code/"+s;
+  location.href=app.href;
+})();
+</script>
+</body>
+</html>

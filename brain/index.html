@@ -23,6 +23,11 @@ a{display:inline-block;margin-top:18px;color:#d97757;background:#faf9f5;border-r
 <body>
 <!-- Home-screen app for the Ottolive Brain: gives it our own icon, then opens the Brain page in Claude. -->
 <main><div><img src="icon-192.png" alt="Ottolive"><br><a id="go" href="https://claude.ai/artifact/1w6KLMEfFt1zX1k2AWx7eA">Open the Brain</a></div></main>
-<script>setTimeout(function(){location.replace(document.getElementById("go").href)},400)</script>
+<p id="tip" style="display:none;max-width:280px;margin:16px auto 0;font-weight:400;line-height:1.5">To put this on your home screen: tap ⋮ then <b>Install app</b> (or <b>Add to home screen</b>). It should say <b>Ottolive Brain</b>.</p>
+<script>
+// Installed (opened from the home-screen icon): go straight to the Brain. In a normal browser tab: stay here so it can be installed.
+var app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(app)setTimeout(function(){location.replace(document.getElementById("go").href)},400);else document.getElementById("tip").style.display="block";
+</script>
 </body>
 </html>

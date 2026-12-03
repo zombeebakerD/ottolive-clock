@@ -97,12 +97,12 @@
   allow="clipboard-write"></iframe>
 <script>
   // Show the app as soon as Google has loaded it (or after 12 s, so a slow load never hides it), and switch the phone's
-  // top bar to the trade app's own header colour: paper in light mode, dark in dark mode.
+  // top bar to the trade app's own header colour: always paper (Dom, 3 Dec 2026: the trade app is always light, even on a dark-mode phone).
   (function () {
     var shown = false;
     function show() {
       if (shown) return; shown = true; document.body.className = 'ready';
-      try { document.getElementById('theme').setAttribute('content', matchMedia('(prefers-color-scheme: dark)').matches ? '#23241f' : '#fbf9f6'); } catch (e) {}
+      try { document.getElementById('theme').setAttribute('content', '#fbf9f6'); } catch (e) {}
     }
     document.getElementById('app').addEventListener('load', show);
     setTimeout(show, 12000);

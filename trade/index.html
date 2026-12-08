@@ -96,6 +96,14 @@
   src="https://script.google.com/macros/s/AKfycbwKs58dZquNrlrNS36774oqQcYAsVN5JH0kCeTbjI6fsm4oXXOYSiB_6Nw7owVLb-QG/exec"
   allow="clipboard-write"></iframe>
 <script>
+  // "Add the missing to my next delivery" button in the packed email links here as /trade/?topup=<id> (Dom, 8 Dec 2026).
+  // Hand only that one id (letters and digits) on to the app inside the frame; nothing else from the address is passed.
+  (function () {
+    try {
+      var m = /[?&]topup=([A-Za-z0-9]{16,40})(?:&|$)/.exec(location.search);
+      if (m) { var f = document.getElementById('app'); f.src = f.src.split('?')[0] + '?topup=' + m[1]; }
+    } catch (e) {}
+  })();
   // Show the app as soon as Google has loaded it (or after 12 s, so a slow load never hides it), and switch the phone's
   // top bar to the trade app's own header colour: always paper (Dom, 3 Dec 2026: the trade app is always light, even on a dark-mode phone).
   (function () {

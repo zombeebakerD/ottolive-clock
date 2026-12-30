@@ -36,6 +36,16 @@ function foot() {
 }
 
 /* ---------- the card ---------- */
+/* The free circles turn between some of what each treat can be. Real photos only, so the tote bag, which has no photo yet, is a bag drawn on beige.
+   Each circle starts on its first picture and they take turns, so only one turns at a time. With reduced motion or Data Saver it stays on the first picture. */
+var SPIN = { 5: ['croissant', 'tote'], 10: ['house', 'rustica', 'baguette'], 15: ['painchoc', 'crtart'] }, TURN = 3.5;
+function spin(n) {
+  var l = calm() ? SPIN[n].slice(0, 1) : SPIN[n], N = l.length, k = n / 5 - 3; // 5th 2s ahead, 10th 1s, 15th on time: all start on their first picture and turn one after another
+  return '<span class="spin n' + N + '" aria-hidden="true">' + l.map(function (id, i) {
+    var d = (k - (i ? (N - i) * TURN : 0)).toFixed(2) + 's'; // never a wait before it starts, or a hidden picture would show
+    return id === 'tote' ? '<span class="tote" style="animation-delay:' + d + '">' + ic('bag') + '</span>' : '<img src="img/t/' + id + '.webp" alt="" style="animation-delay:' + d + '">';
+  }).join('') + '</span>';
+}
 function stampGrid(c, o) {
   o = o || {}; var rd = STAMPS.ready(c), sv = STAMPS.saved(c), np = STAMPS.nextPlain(c), h = '';
   for (var n = 1; n <= (o.upto || 15); n++) {
@@ -43,7 +53,7 @@ function stampGrid(c, o) {
     if (!f) h += '<li class="st' + (on ? ' on' : n === np && !o.plain ? ' next' : '') + land + '">' + (on ? O() + '<span class="vh">Stamp ' + n + ', stamped</span>' : '<span aria-hidden="true">' + n + '</span><span class="vh">Stamp ' + n + ', empty</span>') + '</li>';
     else {
       var F = STAMPS.FREE[n], r = rd.indexOf(n) >= 0, s = sv.indexOf(n) >= 0;
-      h += '<li class="st free' + (on ? ' on' : r ? ' ready' : '') + land + '"><img src="img/t/' + F.photo + '.webp" alt="">' + (on ? O() : '<span class="lab" aria-hidden="true">' + (s ? 'Saved' : r ? 'Ready' : 'Free') + '</span>') + '<span class="vh">' + n + 'th: ' + F.a + (on ? ', claimed' : s ? ', saved for later' : r ? ', ready' : '') + '</span></li>';
+      h += '<li class="st free' + (on ? ' on' : r ? ' ready' : '') + land + '">' + (on || o.still ? '<img src="img/t/' + F.photo + '.webp" alt="">' : spin(n)) + (on ? O() : '<span class="lab" aria-hidden="true">' + (s ? 'Saved' : r ? 'Ready' : 'Free') + '</span>') + '<span class="vh">' + n + 'th: ' + F.a + (on ? ', claimed' : s ? ', saved for later' : r ? ', ready' : '') + '</span></li>';
     }
   }
   return '<ol class="stamps" aria-label="' + plural(STAMPS.count(c), 'stamp') + ' of 15">' + h + '</ol>';
@@ -62,12 +72,13 @@ var LEGEND = '<p class="legend">Every £5+ spend earns a stamp, one a day.</p>';
 
 PART.card = function () {
   if (!me()) return '<section class="card stampcard"><h2>Every 5th visit, a treat on us</h2><p class="soft" style="margin-top:5px">Every £5+ spend earns a stamp.</p>' + stampGrid(STAMPS.blank(), { plain: true }) +
-    '<button type="button" class="btn wide" data-act="setup">Set up my card</button></section>';
+    '<button type="button" class="btn wide" data-act="setup">Set up my card</button>' + TOURLINK + '</section>';
   var c = state.card, n = STAMPS.next(c);
   return '<section class="card stampcard"><div class="row between"><h2>' + cardTitle(c) + '</h2><span class="n">' + STAMPS.count(c) + ' of 15</span></div>' +
     (n && n.visits === 1 ? '<p class="soft" style="margin-top:5px">Take it on your next £5+ visit' + (STAMPS.nextPlain(c) ? ', or save it' : '') + '.</p>' : '') + stampGrid(c) + (savedLine(c) || (n && n.visits === 1 ? '' : LEGEND)) +
-    '<button type="button" class="btn wide" data-act="till">Show my card at the till</button></section>';
+    '<button type="button" class="btn wide" data-act="till">Show my card at the till</button>' + TOURLINK + '</section>';
 };
+var TOURLINK = '<button type="button" class="link mid tourlink" data-act="tour">How it works, in 3 steps</button>';
 
 /* ---------- bringing a paper card over: tap the last stamp, and any free circle that is still blank ---------- */
 var paperSays = ''; // why a tap changed nothing
@@ -108,7 +119,7 @@ PART.code = function () {
   var at = Date.now(), end = tillEnd(me().no, at), left = HALF - at % HALF;
   return '<section class="card code"><svg class="qr" viewBox="0 0 ' + QR.n + ' ' + QR.n + '" role="img" aria-label="Your code for the till"><path fill="#1d1f1a" d="' + QR.path(me().no + end) + '"/></svg><div><p class="num">' + me().no + ' <b>' + end + '</b></p><span class="drain" aria-hidden="true"><i style="--from:' + (left / HALF).toFixed(3) + ';animation-duration:' + left + 'ms"></i></span><p class="s13 soft">Show this when you pay. The last three figures change every 30 seconds.</p></div></section>';
 };
-function freshCode() { clearTimeout(codeTimer); if (!$('.till')) return; refresh('code'); codeTimer = setTimeout(freshCode, HALF - Date.now() % HALF + 20); }
+function freshCode() { clearTimeout(codeTimer); if (!$('.till, .tour')) return; refresh('code', 'tcode'); codeTimer = setTimeout(freshCode, HALF - Date.now() % HALF + 20); }
 var till = tillFresh();
 function tillFresh() { return { pick: '', due: 0, land: 0, row: 0, title: '', msg: '', got: '', shown: null, keep: keptBack() }; }
 /* a 5% off saved for later starts switched off at the till. Any other one is on. */
@@ -138,7 +149,7 @@ PART.till = function () {
   var photo = till.got && { croissant: 'croissant', loaf: 'house', pastry: 'painchoc' }[till.got]; // there is no real photo of the tote bag, so that one is words only
   return tillTicket() + '<section class="card tillcard' + (photo ? ' won' : '') + '">' + (photo ? '<div class="treat"><img src="img/p/' + photo + '.webp" alt=""><span class="seal">' + O() + '</span></div>' : '') +
     '<div class="row between"><h3 tabindex="-1">' + (till.title || (kept ? plural(r.length, 'treat') + ' saved' : ch.length ? 'Your free ' + STAMPS.FREE[r[r.length - 1]].short + ' is ready' : 'This visit is stamp ' + STAMPS.nextPlain(c))) + '</h3><span class="s13 soft semi">' + (till.shown ? 15 : STAMPS.count(c)) + ' of 15</span></div>' +
-    stampGrid(till.shown || c, { row: row, land: till.land }) +
+    stampGrid(till.shown || c, { row: row, land: till.land, still: true }) +
     '<p class="res" role="status">' + (till.msg || (asks ? tillAsk(r, can) : 'Spend £5 or more and we’ll stamp it when you pay.')) + '</p>' +
     (asks ? '<div ' + (till.due ? 'role="group"' : 'role="radiogroup"') + ' aria-label="What to do with your treat" class="picks">' + ch.map(function (x) {
       return '<button type="button" class="chip" data-act="tillpick" data-v="' + x.v + '"' + (till.due ? '' : radio(p && x.v === p.v, !p && x === ch[0])) + '>' + x.t + '</button>'; }).join('') + '</div><p class="s13 soft" style="margin-top:10px">' + (can ? 'Save it and you still get today’s stamp. ' : '') + (till.due ? '' : 'It needs a £5+ spend, and the free item doesn’t count towards it. ') + 'One free item per visit.</p>' : '') + '</section>';
@@ -149,7 +160,7 @@ ACT.till = function () {
   open('full till', 'Your card, for the till', '<div class="htop"><h2 style="font-size:21px">' + esc(me().name) + '’s card</h2>' + xbtn() + '</div><div class="body">' +
     part('code') + part('till') +
     '</div><div class="bar try"><p class="s13"><b>Try the till.</b> <span class="soft">Test version only. Each tap is a new day.</span></p><div class="two"><button type="button" class="btn" data-act="ring" data-v="650">Pay £6.50</button><button type="button" class="btn soft" data-act="ring" data-v="295">Pay £2.95</button></div></div>',
-    function () { clearTimeout(codeTimer); settle(); till = tillFresh(); refresh('card', 'treats', 'mycard', 'visits', 'carry', 'five', 'ticket', 'moveline'); });
+    function () { freshCode(); settle(); till = tillFresh(); refresh('card', 'treats', 'mycard', 'visits', 'carry', 'five', 'ticket', 'moveline'); });
   freshCode();
 };
 ACT.tillpick = function (b) {
@@ -197,12 +208,12 @@ function inView() { var m = $('.till .res'); if (m) m.scrollIntoView({ block: 'n
 /* ---------- how stamps work ---------- */
 VIEWS.stamps = function () {
   var T = [[5, 'croissant', 'A croissant or a tote bag', 'Your 5th visit'], [10, 'house', 'A loaf', 'Your 10th visit'], [15, 'painchoc', 'A pastry', 'Your 15th visit']];
-  return '<div class="page">' + backLink() + '<div class="lead"><h1 tabindex="-1">How stamps work</h1><p>Every £5+ spend earns a stamp. Every 5th visit, a treat on us.</p></div>' +
-    '<section class="card"><ol class="steps">' + [['Spend £5 or more', 'In one go.'], ['Show your card when you pay', 'We stamp it there and then. One stamp a visit, one a day.'], ['Every 5th visit is a treat', 'Take it that day with your £5+ shop, or save it for later.']].map(function (x, i) {
+  return '<div class="page">' + backLink() + '<div class="lead"><h1 tabindex="-1">How stamps work</h1><p>Every £5+ spend earns a stamp. Every 5th visit, a treat on us.</p><button type="button" class="btn soft wide" style="margin-top:13px" data-act="tour">Show me in 3 steps</button></div>' +
+    '<section class="card"><ol class="steps">' + [['Spend £5 or more', 'In one go, in the shop or when you collect an order.'], ['Show your card when you pay', 'We stamp it there and then. One stamp a visit, one a day.'], ['Every 5th visit is a treat', 'Take it that day with your £5+ shop, or save it for later.']].map(function (x, i) {
       return '<li><span class="no">' + (i + 1) + '</span><span><b>' + x[0] + '</b><span class="soft" style="display:block">' + x[1] + '</span></span></li>'; }).join('') + '</ol></section>' +
     '<h2 class="lead">What you get</h2><div class="stack">' + T.map(function (t) { return '<div class="mini"><img src="img/t/' + t[1] + '.webp" alt=""><div class="grow"><span class="s13 soft semi">' + t[3] + '</span><h3>' + t[2] + '</h3></div></div>'; }).join('') + '</div>' +
     '<h2 class="lead">Your card</h2><div>' + part('card') + '</div>' + part('carry') +
-    '<h2 class="lead">Saving a treat</h2><section class="card stack"><p>Not in the mood today? Save it. We leave the free circle blank and you claim it on a later £5+ visit.</p>' + stampGrid(savedExample(), { upto: 10 }) + '<p class="s13 soft"><b>An example.</b> Here the 5th was saved, so it says Saved and the stamps carry on in the next row. Once a free circle is stamped, that treat has been claimed.</p></section>' +
+    '<h2 class="lead">Saving a treat</h2><section class="card stack"><p>Not in the mood today? Save it. We leave the free circle blank and you claim it on a later £5+ visit.</p>' + stampGrid(savedExample(), { upto: 10, still: true }) + '<p class="s13 soft"><b>An example.</b> Here the 5th was saved, so it says Saved and the stamps carry on in the next row. Once a free circle is stamped, that treat has been claimed.</p></section>' +
     '<h2 class="lead">Questions people ask</h2><div class="rows">' + STAMP_FAQ.map(function (f) { return fold(f.q, '<p>' + linkMail(f.a) + '</p>'); }).join('') + '</div>' +
     (me() ? '<h2 class="lead">Your visits</h2>' + part('visits') : '') +
     '<p class="lead s13 soft">These are our loyalty card rules, and they’re the same as the paper card in the shop.</p></div>';

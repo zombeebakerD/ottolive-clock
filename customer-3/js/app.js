@@ -61,7 +61,7 @@ function tick() {
 function caughtUp() {
   if (till.due && !state.due) till = tillFresh(); // the question was answered over there
   if (state.seen && $('.welcome')) dropWelcome();
-  if (me() && $('.setup') && !$('.setup .hello')) shut($('.setup')); // the card was set up over there
+  if (me() && $('.setup #j-name')) shut($('.setup')); // the card was set up over there, while this one still asks for a name
   if ((me() ? me().no.replace(/\D/g, '') : '') !== LIVE.no) liveTill();
   bars(); if (!topDialog()) return redraw();
   var names = {}; $$('[data-part]').forEach(function (el) { if (!el.contains(document.activeElement) || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) names[el.dataset.part] = 1; }); refresh.apply(null, Object.keys(names));
@@ -84,8 +84,9 @@ function over() { var home = where().v === 'home', t = $('#top'); t.classList.to
 addEventListener('scroll', over, { passive: true });
 
 /* ---------- one listener for every button, link and form ---------- */
-/* a second quick tap on the same spot is a slip, not a choice. Pluses, minuses and "next" are meant to be tapped quickly. */
-var REPEAT = { add: 1, qty: 1, pickq: 1, tote: 1, deskq: 1, cookgo: 1, storygo: 1 }, tap = { at: -1e4 };
+/* a second quick tap on the same spot is a slip, not a choice. Pluses, minuses and "next" are meant to be tapped quickly.
+   So is Start my card: after "We need a name", Enter or a tap must send it again at once. A quick tap on Next just after it is still a slip. */
+var REPEAT = { add: 1, qty: 1, pickq: 1, tote: 1, deskq: 1, cookgo: 1, storygo: 1, start: 1 }, tap = { at: -1e4 };
 function slip(b, e) {
   var act = b.dataset.act || '', key = (act || b.getAttribute('href')) + '|' + (b.dataset.id || '') + '|' + (b.dataset.v || ''), t = performance.now();
   var near = e.detail > 0 && Math.abs(e.clientX - tap.x) < 34 && Math.abs(e.clientY - tap.y) < 34;

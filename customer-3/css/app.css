@@ -301,3 +301,23 @@ dialog::backdrop { background: rgb(var(--dark) / .46); animation: dim .2s ease-o
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print { #nav, #top, .side { display: none; } }
 .mini .grow > .tag { margin-top: 5px; }
+
+/* the free circles turn between pictures of what each treat can be. Each picture turns away edge-on, then the next turns in, always the same way round. */
+.spin { position: absolute; inset: 0; border-radius: 50%; }
+.spin > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; animation: turn2 7s linear infinite both; }
+.spin.n3 > * { animation-name: turn3; animation-duration: 10.5s; } .spin.n1 > * { animation: none; } /* Data Saver: one picture, kept still */
+.spin > .tote { display: grid; place-items: center; background: var(--beige); color: var(--ink); } .spin > .tote .ic { width: 46%; height: 46%; stroke-width: 1.5; }
+@keyframes turn2 { 0%, 40% { transform: perspective(240px) rotateY(0); opacity: 1; animation-timing-function: ease-in; } 45% { transform: perspective(240px) rotateY(90deg); opacity: 1; } 45.01%, 94.99% { opacity: 0; } 95% { transform: perspective(240px) rotateY(-90deg); opacity: 1; animation-timing-function: ease-out; } 100% { transform: perspective(240px) rotateY(0); opacity: 1; } }
+@keyframes turn3 { 0%, 26.67% { transform: perspective(240px) rotateY(0); opacity: 1; animation-timing-function: ease-in; } 30% { transform: perspective(240px) rotateY(90deg); opacity: 1; } 30.01%, 96.66% { opacity: 0; } 96.67% { transform: perspective(240px) rotateY(-90deg); opacity: 1; animation-timing-function: ease-out; } 100% { transform: perspective(240px) rotateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .spin > :not(:first-child) { display: none; } }
+
+/* the walkthrough: dots for how far you are, one idea a screen */
+.tdots { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; margin-bottom: 8px; } .tdots i { width: 8px; height: 8px; border-radius: 4px; background: rgb(56 59 51 / .22); transition: width .2s var(--ease); } .tdots i.done { background: var(--ink); } .tdots i.on { width: 21px; background: var(--ink); } .tdots .link { margin-left: auto; font-size: 13px; }
+.tstep > * + * { margin-top: 13px; } .tour .big { font: 400 26px/1.2 Ovo, Georgia, serif; padding: 0 8px; text-wrap: balance; } .tour .tstep > .big:first-child { margin-top: 5px; }
+.tpic { display: block; width: 100%; height: 178px; object-fit: cover; object-position: 50% 38%; border-radius: 21px; }
+.tcode { display: grid; grid-template-columns: auto 1fr; gap: 21px; align-items: center; padding: 21px; border-radius: 21px; background: var(--white); box-shadow: var(--shade); } .tcode .qr { width: min(34vw, 136px); aspect-ratio: 1; display: block; shape-rendering: crispEdges; } .tcode .num { font: 400 26px/1.1 Ovo, Georgia, serif; letter-spacing: .02em; white-space: nowrap; } .tcode .num b { font-weight: 400; margin-left: 3px; }
+.tbig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; padding: 21px 13px; border-radius: 21px; background: var(--white); box-shadow: var(--shade); text-align: center; } .tbig .st { width: 100%; max-width: 89px; margin: 0 auto 13px; } .tbig b { display: block; font-size: 13px; line-height: 1.35; } .tbig .s13 { display: block; }
+.tbar .btn { min-width: 0; } .tbar .btn.soft { flex: none; padding-inline: 21px; background: var(--beige); }
+.tourlink { width: 100%; margin-top: 5px; font-size: 13px; }
+@media (max-width: 340px) { .tcode { gap: 13px; padding: 13px; } .tcode .num { font-size: 21px; } .tbig { gap: 8px; padding: 13px 8px; } .tpic { height: 130px; } }
+@media (max-height: 700px) { .tpic { height: 110px; } }

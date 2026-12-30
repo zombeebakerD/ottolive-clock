@@ -234,26 +234,96 @@ function dropWelcome() { var w = $('.welcome'); if (w) { w.then = null; w.from =
 
 /* set up a card, and then carry on with whatever they were doing: the loaf is held, and the page stays where it was */
 var setUpThen = null;
-function askToSetUp(then, back, says) { ACT.setup(); setUpThen = { then: then, back: back, says: says }; }
-ACT.setup = function () {
-  setUpThen = null; paperSays = '';
-  open('full setup', 'Set up your card', '<div class="htop"><h2>Set up your card</h2>' + xbtn() + '</div><div class="body"><form data-form="setup" class="loose" novalidate><section class="card stack"><label class="field"><span>Your first name</span><input id="j-name" maxlength="30" autocomplete="given-name" enterkeyhint="go" autofocus value="' + esc(state.typed['j-name'] || '') + '"><small class="err" id="j-err" role="alert"></small></label><p class="s13 soft">Got a paper card? You can bring the stamps over in a moment.</p></section>' +
-    '<section class="card" style="padding-block:8px"><label class="tick"><input type="checkbox" id="j-news"><span>Message me when there’s day-old bread. <span class="soft">You can leave this off. In this test no messages are sent.</span></span></label></section><button class="btn wide">Start my card</button><p class="lead s13 soft">The real app would ask for your email too, so your card is there if you change phone. In this test your name stays on this phone.</p></form></div>');
-};
+function askToSetUp(then, back, says) { setUpThen = { then: then, back: back, says: says }; setupBox(true); }
+ACT.setup = function (b) { setUpThen = null; setupBox(false, !!(b && b.dataset && b.dataset.v === 'told')); };
+/* A first set up is a short walkthrough: settings first, then how a stamp is earned, the scan at the till and the treats, then the new card.
+   Someone halfway through holding a loaf or claiming a walk just gets the short form and carries on. So does someone who has just been through the steps. */
+var TOURSET = ['settings', 'stamp', 'scan', 'treats', 'ready'], TOURSHOW = ['stamp', 'scan', 'treats'];
+function setupBox(busy, told) {
+  paperSays = ''; var walk = !busy && !told;
+  var d = open('full setup' + (walk ? ' tour' : ''), 'Set up your card', '<div class="htop"><h2>' + (walk ? 'Your settings' : 'Set up your card') + '</h2>' + xbtn() + '</div><div class="body">' + (walk ? tourDots(0, TOURSET.length) : '') +
+    '<form data-form="setup" id="setupf" class="loose" novalidate><section class="card stack"><label class="field"><span>Your first name</span><input id="j-name" maxlength="30" autocomplete="given-name" enterkeyhint="go" autofocus value="' + esc(state.typed['j-name'] || '') + '"><small class="err" id="j-err" role="alert"></small></label><p class="s13 soft">Got a paper card? You can bring the stamps over ' + (walk ? 'at the end' : 'in a moment') + '.</p></section>' +
+    (walk ? '<h3 class="lead">Messages</h3>' + part('msgs') + '<h3 class="lead">Anything you avoid?</h3><section class="card">' + part('avoid') + '<p class="s13 soft" style="margin-top:13px">Optional. We hide these on the order and allergens pages, and warn you on Offers, in your basket and when you open a bake. It stays on this phone. ' + WORDING.askUs + '</p></section>'
+      : '<section class="card" style="padding-block:8px"><label class="tick"><input type="checkbox" id="j-news"><span>Message me when there’s day-old bread. <span class="soft">You can leave this off. In this test no messages are sent.</span></span></label></section>') +
+    (walk ? '' : '<button class="btn wide" data-act="start">Start my card</button>') + '<p class="lead s13 soft">The real app would ask for your email too, so your card is there if you change phone. In this test your name stays on this phone.</p></form></div>');
+  d.tour = walk ? { list: TOURSET, at: 0 } : null;
+  if (walk) setBar(d, '<button class="btn wide" form="setupf" data-act="start">Start my card</button>'); // the walkthrough keeps its main button where your thumb is. The name lets a quick second tap be ignored, as it would land on Next.
+}
 /* every phone gets its own number, so a stamp from the baker's desk only ever reaches one card */
 function newNumber() { var n; do { n = String(100000 + Math.floor(Math.random() * 900000)); } while (n === '482107'); return n.slice(0, 4) + ' ' + n.slice(4); }
 function setUpNow() {
-  var i = $('#j-name'), n = i.value.trim(), d = topDialog(), j = setUpThen; if (!n) return wrong(i, 'We need a name to say hello.');
+  var i = $('#j-name'), n = i.value.trim(), d = topDialog(), j = setUpThen, news = $('#j-news'); if (!n) return wrong(i, 'We need a name to say hello.');
   var t = SHOP.now().iso; setUpThen = null;
-  state.me = { name: n, no: newNumber(), since: SHOP.long(t).split(' ')[2] + ' ' + t.slice(0, 4) }; state.rung = { no: me().no.replace(/\D/g, ''), at: 0 }; state.card = STAMPS.blank(); state.msg.bread = $('#j-news').checked; state.seen = true; delete state.typed['j-name']; if (j) j.then(); saveState(); liveTill();
-  $('.htop h2', d).textContent = 'Your card is ready';
-  $('.body', d).innerHTML = '<div class="loose"><div class="hello"><img src="img/b/ring.webp" alt=""><h2 tabindex="-1" id="in" class="brk">Hello, ' + esc(n) + '</h2><p class="soft">' + (j && j.says ? esc(j.says) + ' ' : '') + 'Your card number is ' + me().no + '.</p></div>' + forgets() + '<section class="card"><h3>Got a paper card?</h3>' + part('paper') + '</section></div>';
-  d.insertAdjacentHTML('beforeend', '<div class="paybar">' + part('goon', j ? 1 : '') + '</div>');
-  $('.body', d).scrollTop = 0; $('#in').focus({ preventScroll: true });
+  state.me = { name: n, no: newNumber(), since: SHOP.long(t).split(' ')[2] + ' ' + t.slice(0, 4) }; state.rung = { no: me().no.replace(/\D/g, ''), at: 0 }; state.card = STAMPS.blank(); if (news) state.msg.bread = news.checked; state.seen = true; delete state.typed['j-name']; if (j) j.then(); saveState(); liveTill();
+  d.said = j && j.says; d.busy = !!j;
   d.done = function () {
     var fromWelcome = !!$('.welcome'); dropWelcome(); redraw(); refresh('holdbar');
     var to = j && j.back && $(j.back); if (to) to.scrollIntoView({ block: 'center' }); else if (fromWelcome || where().v === 'home') land('');
   };
+  if (d.tour) return tourAt(d, 1); // the card is made, so closing from here on keeps it. The new card itself comes last.
+  cardReady(d);
+}
+function cardReady(d) {
+  var n = me().name;
+  $('.htop h2', d).textContent = 'Your card is ready';
+  $('.body', d).innerHTML = (d.tour ? tourDots(d.tour.list.length - 1, d.tour.list.length) : '') + '<div class="loose"><div class="hello"><img src="img/b/ring.webp" alt=""><h2 tabindex="-1" id="in" class="brk">Hello, ' + esc(n) + '</h2><p class="soft">' + (d.said ? esc(d.said) + ' ' : '') + 'Your card number is ' + me().no + '.</p></div>' + forgets() + (carrying() ? '<section class="card"><h3>Got a paper card?</h3>' + part('paper') + '</section>' : '') + '</div>'; // not after a practice visit at the till in the steps
+  setBar(d, part('goon', d.busy ? 1 : ''));
+  $('.body', d).scrollTop = 0; $('#in').focus({ preventScroll: true });
 }
 PART.goon = function (busy) { return '<button type="button" class="btn wide" data-act="shut">' + (busy ? 'Carry on' : STAMPS.count(state.card) ? 'That’s my card' : 'Start with an empty card') + '</button>'; };
+function setBar(d, html) { var b = $('.paybar', d); if (!b) { d.insertAdjacentHTML('beforeend', '<div class="paybar"></div>'); b = $('.paybar', d); } b.innerHTML = html; }
+
+/* ---------- the walkthrough: one idea a screen, dots for how far you are, and the main button where your thumb is ---------- */
+ACT.tour = function () {
+  var d = open('full tour', 'How it works', '<div class="htop"><h2>How it works</h2>' + xbtn() + '</div><div class="body"></div>');
+  d.tour = { list: TOURSHOW, at: 0 }; tourAt(d, 0);
+};
+function tourDots(at, of) {
+  var skip = of === TOURSET.length && at > 0 && at < of - 1;
+  return '<div class="tdots"><p class="vh">Step ' + (at + 1) + ' of ' + of + '</p>' + Array.from({ length: of }, function (x, i) { return '<i aria-hidden="true"' + (i === at ? ' class="on"' : i < at ? ' class="done"' : '') + '></i>'; }).join('') +
+    (skip ? '<button type="button" class="link" data-act="tourskip">Skip to my card</button>' : '') + '</div>';
+}
+var TSTEP = {
+  stamp: ['Getting a stamp', function () {
+    return '<img class="tpic" src="img/l/croissant-plate.webp" alt=""><p class="big" tabindex="-1">Spend £5, get a stamp</p>' + tourList([
+      ['£5 or more in one go', 'Spread over as many things as you like.'],
+      ['In the shop, or with an order', 'Ordered ahead? It counts when you collect an order of £5 or more.'],
+      ['One stamp a day', 'However much you spend.']]);
+  }],
+  scan: ['At the till', function () {
+    return '<p class="big" tabindex="-1">Show your card when you pay</p>' + part('tcode') + tourList([
+      ['Tap Card', 'It’s the round button in the middle, at the bottom of every page.'],
+      ['We scan the square code', 'If it won’t scan, we type in the number instead.'],
+      ['Your stamp goes on', 'You’ll see it land on your card.']]) +
+      '<p class="s13 soft lead">A photo of your code is no use to anyone else, because the last three figures keep changing. Your phone works them out by itself, so it needs no signal.</p>' +
+      (me() ? '<button type="button" class="btn soft wide" data-act="till">Try it with my card</button>' : '');
+  }],
+  treats: ['Your free treats', function () {
+    return '<p class="big" tabindex="-1">Every 5th visit, a treat on us</p><div class="tbig">' + [[5, 'A croissant or a tote bag'], [10, 'A loaf'], [15, 'A pastry']].map(function (x) {
+      return '<div><span class="st free">' + spin(x[0]) + '</span><b>' + x[0] + 'th visit</b><span class="s13 soft">' + x[1] + '</span></div>'; }).join('') + '</div>' +
+      (calm() ? '' : '<p class="s13 soft lead" style="text-align:center;margin-top:0">The pictures turn to show some of what you can pick.</p>') + tourList([
+      ['Take it, or save it', 'Have it that day with your £5+ shop, or save it for later.'],
+      ['One free item a visit', 'It doesn’t count towards the £5.']]);
+  }]
+};
+function tourList(l) { return '<section class="card"><ol class="steps">' + l.map(function (x, i) { return '<li><span class="no">' + (i + 1) + '</span><span><b>' + x[0] + '</b><span class="soft" style="display:block">' + x[1] + '</span></span></li>'; }).join('') + '</ol></section>'; }
+PART.tcode = function () {
+  var no = me() ? me().no : '4821 07', at = Date.now(), end = tillEnd(no, at), left = HALF - at % HALF;
+  return '<div class="tcode"><svg class="qr" viewBox="0 0 ' + QR.n + ' ' + QR.n + '" role="img" aria-label="' + (me() ? 'Your code for the till' : 'A sample code') + '"><path fill="#1d1f1a" d="' + QR.path(no + end) + '"/></svg><div><p class="num">' + no + ' <b>' + end + '</b></p><span class="drain" aria-hidden="true"><i style="--from:' + (left / HALF).toFixed(3) + ';animation-duration:' + left + 'ms"></i></span><p class="s13 soft">' + (me() ? 'Your code.' : 'A sample.') + ' The last three figures change every 30 seconds.</p></div></div>';
+};
+function tourAt(d, i) {
+  var t = d.tour, k = t.list[i], last = i === t.list.length - 1, first = t.list === TOURSET ? 1 : 0; t.at = i;
+  if (k === 'ready') return cardReady(d);
+  $('.htop h2', d).textContent = TSTEP[k][0];
+  $('.body', d).innerHTML = tourDots(i, t.list.length) + '<div class="tstep">' + TSTEP[k][1]() + '</div>';
+  setBar(d, '<div class="row tbar">' + (i > first ? '<button type="button" class="btn soft" data-act="tourback">Back</button>' : '') +
+    (last && !me() ? '<button type="button" class="btn grow" data-act="tourset">Set up my card</button>' : '<button type="button" class="btn grow" data-act="tournext">' + (last ? 'Done' : 'Next') + '</button>') + '</div>');
+  $('.body', d).scrollTop = 0; focusOn($('.big', d));
+  if (k === 'scan') freshCode();
+}
+function tourOf(b) { var d = b && b.closest && b.closest('dialog'); return d && d.tour ? d : null; }
+ACT.tournext = function (b) { var d = tourOf(b); if (!d) return; if (d.tour.at >= d.tour.list.length - 1) return shut(d); tourAt(d, d.tour.at + 1); };
+ACT.tourback = function (b) { var d = tourOf(b); if (d && d.tour.at > 0) tourAt(d, d.tour.at - 1); };
+ACT.tourskip = function (b) { var d = tourOf(b); if (d) tourAt(d, d.tour.list.length - 1); };
+ACT.tourset = function (b) { var d = tourOf(b); shut(d, function () { ACT.setup({ dataset: { v: 'told' } }); }); };
 VIEWS.missing = function () { return '<div class="page">' + backLink() + '<section class="card"><h1 tabindex="-1" style="font-size:26px">We can’t find that page</h1><p class="soft" style="margin:8px 0 16px">It may have moved.</p><a class="btn wide" href="#home">Go to the start</a></section></div>'; };

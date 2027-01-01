@@ -69,7 +69,7 @@
 
   /* ---------- what is on the counter (SAMPLE stock) ---------- */
   var PACE = { croissant: .97, painchoc: .9, almondcrois: .72, kouign: .42, painraisin: .8, rpwsuisse: .62, chocsuisse: .7, rarebit: .66, buttercup: .5, crtart: .75, cinnamon: .85, cardamom: .7, chelsea: .92, luna: 1.05, vanillabun: 1.1,
-    bakewell: 1.2, basque: .58, 'toffee-cube': 1.15, brownie: 1.3, blondie: 1.2, custard: .4, twist: .95, claw: .68, goats: .98, cookiechoc: 1.3, focaccia: .18, baguette: .96, seeded: .99, walnut: 1.02, vollkorn: 1.4, multigrain: 1.2, house: 1.3, brown: 1.15, rustica: 1.1, countrywhite: .94, smwhite: 1.25, ciabatta: 1.06, whiterolls: 1.2, brioche: 1.3 };
+    bakewell: 1.2, basque: .58, 'toffee-cube': 1.15, brownie: 1.3, blondie: 1.2, custard: .4, twist: .95, claw: .68, goats: .98, cookiechoc: 1.3, focaccia: .18, baguette: .96, seeded: .99, walnut: 1.02, vollkorn: 1.4, multigrain: 1.2, house: 1.3, slicedhouse: 1, slicedseeded: 1, slicedmultigrain: 1.1, brown: 1.15, rustica: 1.1, countrywhite: .94, smwhite: 1.25, ciabatta: 1.06, whiterolls: 1.2, brioche: 1.3 };
   /* Sundays are "fresh pastries and focaccia only" (door sign and order system) */
   function baked(b, s) { return !!hours(s) && !(b.from && s < b.from) && !(b.days && b.days.indexOf(dow(s)) < 0) && !(dow(s) === 0 && b.c === 'bread' && b.k !== 'focaccia'); }
   function nextBaked(b, s) { for (var i = 0, d = plus(s, 1); i < 40; i++, d = plus(d, 1)) if (baked(b, d)) return d; return null; }

@@ -1,4 +1,4 @@
-/* Made by build/gen_data.py from Square (read 29 Dec 2026), the live order page and the packed-label ingredients list. Do not edit allergens by hand. */
+/* Made by build/gen_data.py from Square (read 29 Dec 2026, sliced packs added and checked 1 Jan 2027), the live order page and the packed-label ingredients list. Do not edit allergens by hand. */
 window.BAKES = [
  {
   "k": "croissant",
@@ -827,6 +827,90 @@ window.BAKES = [
     "v": "QT4FLIE4BEAC2NWKTDRTCBKA",
     "l": "",
     "p": 445
+   }
+  ],
+  "alg": "wheat, rye and oats (gluten).",
+  "flour": "our white wheat flour has calcium, iron, niacin, thiamin and folic acid added by the miller, as UK law requires.",
+  "ing": [
+   {
+    "t": "",
+    "x": "Organic WHEAT flour (white and wholemeal), organic RYE flour, water, WHEAT and RYE sourdough culture, sea salt, malted WHEAT flakes, OATS."
+   }
+  ],
+  "src": "label",
+  "days": null,
+  "from": null,
+  "pre": null,
+  "fav": false
+ },
+ {
+  "k": "slicedhouse",
+  "sh": "Wheat and rye",
+  "ex": "",
+  "n": "Sliced House Sourdough",
+  "c": "bread",
+  "d": "400g, sliced and bagged. Our everyday sourdough, ready for the toaster.",
+  "vars": [
+   {
+    "v": "NUV2KS5BSJCSSS6UONYRBQNV",
+    "l": "",
+    "p": 350
+   }
+  ],
+  "alg": "wheat and rye (gluten).",
+  "flour": "our white wheat flour has calcium, iron, niacin, thiamin and folic acid added by the miller, as UK law requires.",
+  "ing": [
+   {
+    "t": "",
+    "x": "Organic WHEAT flour (white and wholemeal), organic RYE flour, water, WHEAT and RYE sourdough culture, sea salt."
+   }
+  ],
+  "src": "label",
+  "days": null,
+  "from": null,
+  "pre": null,
+  "fav": false
+ },
+ {
+  "k": "slicedseeded",
+  "sh": "Wheat and rye, sesame",
+  "ex": "",
+  "n": "Sliced Seeded Sourdough",
+  "c": "bread",
+  "d": "400g, sliced and bagged. Lightly toasted sesame, linseed, pumpkin and sunflower seeds.",
+  "vars": [
+   {
+    "v": "LITUE3Y33MOGA26WECFCSJNV",
+    "l": "",
+    "p": 395
+   }
+  ],
+  "alg": "wheat and rye (gluten), sesame.",
+  "flour": "our white wheat flour has calcium, iron, niacin, thiamin and folic acid added by the miller, as UK law requires.",
+  "ing": [
+   {
+    "t": "",
+    "x": "Organic WHEAT flour (white and wholemeal), organic RYE flour, water, WHEAT and RYE sourdough culture, sea salt, lightly toasted SESAME seeds, linseed, pumpkin and sunflower seeds."
+   }
+  ],
+  "src": "label",
+  "days": null,
+  "from": null,
+  "pre": null,
+  "fav": false
+ },
+ {
+  "k": "slicedmultigrain",
+  "sh": "Wheat, rye and oats",
+  "ex": "",
+  "n": "Sliced Multigrain Sourdough",
+  "c": "bread",
+  "d": "400g, sliced and bagged. Malted wheat flakes and oats.",
+  "vars": [
+   {
+    "v": "PXSCO4JZQROQA2JSYTTLR4EW",
+    "l": "",
+    "p": 395
    }
   ],
   "alg": "wheat, rye and oats (gluten).",
